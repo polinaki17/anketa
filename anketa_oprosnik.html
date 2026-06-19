@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анкета: цифровая идентичность и правовое поведение студентов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F5F7;
+    --surface:#FFFFFF;
+    --ink:#1A2332;
+    --ink-soft:#5C6678;
+    --ink-faint:#8A93A3;
+    --accent:#2F6F62;
+    --accent-dark:#234F46;
+    --accent-soft:#E7F0EC;
+    --line:#DCE1E6;
+    --warn:#B5502E;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(26,35,50,0.04), 0 8px 24px rgba(26,35,50,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  h1,h2,h3{font-family:'Lora',serif; margin:0; color:var(--ink);}
+  .top-card{
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:32px 28px;
+    margin-bottom:18px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .intro-title{font-size:24px; line-height:1.3; margin-bottom:14px;}
+  .intro-text{color:var(--ink-soft); font-size:15px; line-height:1.6; margin-bottom:10px;}
+  .intro-meta{
+    display:flex; gap:18px; margin-top:18px; flex-wrap:wrap;
+    font-size:13px; color:var(--ink-faint);
+  }
+  .intro-meta span{display:flex; align-items:center; gap:6px;}
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--accent); display:inline-block;}
+
+  .progress-rail{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    padding:14px 0 10px;
+    margin-bottom:6px;
+  }
+  .progress-inner{max-width:640px; margin:0 auto; padding:0 20px;}
+  .progress-label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:12px; color:var(--ink-faint); margin-bottom:8px;
+    font-weight:500;
+  }
+  .progress-label b{color:var(--accent); font-weight:700;}
+  .progress-track{
+    height:5px; background:var(--line); border-radius:4px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; background:var(--accent); border-radius:4px;
+    transition:width .35s ease;
+  }
+
+  .card{
+    background:var(--surface);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px 26px;
+  }
+  .section-head{display:flex; align-items:baseline; gap:12px; margin-bottom:22px;}
+  .section-num{
+    font-family:'Lora',serif; font-size:32px; font-weight:600;
+    color:var(--accent-soft); -webkit-text-stroke:1.5px var(--accent);
+    line-height:1;
+  }
+  .section-title{font-size:19px; font-weight:600;}
+
+  .q{margin-bottom:26px;}
+  .q:last-child{margin-bottom:0;}
+  .q-text{font-size:15px; font-weight:500; line-height:1.5; margin-bottom:12px;}
+  .q-text .req{color:var(--warn); font-weight:700;}
+
+  .opt-list{display:flex; flex-direction:column; gap:8px;}
+  .opt{
+    display:flex; align-items:center; gap:10px;
+    border:1.5px solid var(--line); border-radius:10px;
+    padding:11px 14px; cursor:pointer; font-size:14.5px;
+    transition:border-color .15s, background .15s;
+  }
+  .opt:hover{border-color:var(--accent);}
+  .opt input{accent-color:var(--accent); width:16px; height:16px; flex:none;}
+  .opt.checked{border-color:var(--accent); background:var(--accent-soft);}
+  .opt-other-input{
+    margin-top:8px; width:100%; padding:10px 12px;
+    border:1.5px solid var(--line); border-radius:10px;
+    font-family:inherit; font-size:14px; color:var(--ink);
+  }
+
+  .num-input{
+    width:120px; padding:10px 12px; border:1.5px solid var(--line);
+    border-radius:10px; font-family:inherit; font-size:15px;
+  }
+
+  .likert-row{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:6px; margin-top:4px;
+  }
+  .likert-line{
+    position:relative; flex:1; display:flex; justify-content:space-between;
+    align-items:center; margin:0 4px;
+  }
+  .likert-line::before{
+    content:''; position:absolute; left:14px; right:14px; top:50%;
+    height:2px; background:var(--line); transform:translateY(-50%); z-index:0;
+  }
+  .likert-dot{
+    width:30px; height:30px; border-radius:50%; border:2px solid var(--line);
+    background:var(--surface); cursor:pointer; position:relative; z-index:1;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:var(--ink-faint); font-weight:600;
+    transition:all .15s;
+  }
+  .likert-dot:hover{border-color:var(--accent);}
+  .likert-dot.sel{
+    background:var(--accent); border-color:var(--accent); color:#fff;
+    transform:scale(1.08);
+  }
+  .likert-labels{display:flex; justify-content:space-between; margin-top:6px;}
+  .likert-labels span{font-size:11.5px; color:var(--ink-faint); max-width:90px; line-height:1.3;}
+  .likert-labels span:last-child{text-align:right;}
+
+  .nav-row{display:flex; justify-content:space-between; gap:12px; margin-top:24px;}
+  .btn{
+    border:none; border-radius:10px; padding:13px 22px;
+    font-family:inherit; font-size:14.5px; font-weight:600;
+    cursor:pointer; transition:transform .1s, opacity .15s;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-primary:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-ghost{background:transparent; color:var(--ink-soft); border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink-faint);}
+  .btn-start{width:100%; padding:15px; font-size:15px;}
+
+  .err-msg{
+    color:var(--warn); font-size:13px; margin-top:10px;
+    display:none;
+  }
+  .err-msg.show{display:block;}
+
+  .footer-link{
+    text-align:center; margin-top:22px; font-size:12.5px; color:var(--ink-faint);
+  }
+  .footer-link a{color:var(--ink-faint); text-decoration:underline; cursor:pointer;}
+  .footer-link a:hover{color:var(--accent);}
+
+  .thanks-card{text-align:center; padding:48px 28px;}
+  .thanks-icon{
+    width:56px; height:56px; border-radius:50%; background:var(--accent-soft);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 18px;
+    font-size:26px;
+  }
+  .hidden{display:none !important;}
+
+  .results-bar-row{margin-bottom:16px;}
+  .results-q{font-size:13.5px; font-weight:600; margin-bottom:8px; line-height:1.4;}
+  .results-opt{display:flex; align-items:center; gap:10px; margin-bottom:6px; font-size:12.5px;}
+  .results-opt-label{flex:0 0 38%; color:var(--ink-soft); line-height:1.3;}
+  .results-bar-track{flex:1; height:8px; background:var(--bg); border-radius:4px; overflow:hidden;}
+  .results-bar-fill{height:100%; background:var(--accent); border-radius:4px;}
+  .results-pct{flex:0 0 56px; text-align:right; font-weight:600; color:var(--ink);}
+  .results-section-title{
+    font-family:'Lora',serif; font-size:16px; font-weight:600;
+    margin:26px 0 14px; color:var(--accent-dark);
+  }
+  .results-count{
+    background:var(--accent-soft); border-radius:10px; padding:14px 16px;
+    text-align:center; margin-bottom:20px; font-size:14px; color:var(--accent-dark);
+    font-weight:600;
+  }
+  .results-empty{text-align:center; color:var(--ink-faint); font-size:14px; padding:30px 0;}
+  .loading-dots{text-align:center; padding:40px; color:var(--ink-faint); font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="progress-rail hidden" id="progressRail">
+  <div class="progress-inner">
+    <div class="progress-label"><span>Раздел <b id="progStep">1</b> из 5</span><span id="progPct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- INTRO SCREEN -->
+  <div id="screenIntro">
+    <div class="top-card">
+      <div class="eyebrow">Итоговая аттестационная работа · СГЮА · ЮП-22</div>
+      <h1 class="intro-title">Анкета о цифровой идентичности и правовом поведении студентов в социальных сетях</h1>
+      <p class="intro-text">Опрос разработан в рамках исследования по программе «Юридическая психология» и направлен на изучение того, как студенты воспринимают себя в онлайн-среде и насколько ориентируются в правовых нормах, регулирующих поведение в социальных сетях.</p>
+      <p class="intro-text">Участие добровольное и полностью анонимное — личные данные не запрашиваются и не сохраняются. Результаты используются только в обобщённом виде.</p>
+      <div class="intro-meta">
+        <span><i class="dot"></i> 24 вопроса</span>
+        <span><i class="dot"></i> ≈ 7–10 минут</span>
+        <span><i class="dot"></i> Анонимно</span>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-start" onclick="startSurvey()">Начать опрос</button>
+    <div class="footer-link"><a onclick="showResults()">Посмотреть статистику ответов (для автора исследования)</a></div>
+  </div>
+
+  <!-- FORM SCREEN -->
+  <div id="screenForm" class="hidden">
+    <div class="card" id="formCard"></div>
+    <div class="err-msg" id="errMsg">Пожалуйста, ответьте на все вопросы раздела, прежде чем продолжить.</div>
+    <div class="nav-row">
+      <button class="btn btn-ghost" id="btnBack" onclick="goBack()">Назад</button>
+      <button class="btn btn-primary" id="btnNext" onclick="goNext()">Далее</button>
+    </div>
+  </div>
+
+  <!-- THANK YOU SCREEN -->
+  <div id="screenThanks" class="hidden">
+    <div class="top-card thanks-card">
+      <div class="thanks-icon">✓</div>
+      <h2>Спасибо за участие!</h2>
+      <p class="intro-text" style="margin-top:10px;">Ваши ответы сохранены анонимно и будут использованы в обобщённом виде при подготовке исследования.</p>
+    </div>
+    <div class="footer-link"><a onclick="showResults()">Посмотреть текущую статистику ответов</a></div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screenResults" class="hidden">
+    <div class="top-card">
+      <div class="eyebrow">Панель исследователя</div>
+      <h2 style="font-size:21px;">Статистика по собранным ответам</h2>
+    </div>
+    <div class="card" id="resultsBody"><div class="loading-dots">Загрузка ответов…</div></div>
+    <div class="footer-link"><a onclick="backToIntro()">← Вернуться к началу</a></div>
+  </div>
+
+</div>
+
+<script>
+// ===================== DATA MODEL =====================
+const SECTIONS = [
+  {
+    title: "Демографические данные",
+    questions: [
+      { id:'q1', type:'number', text:'Ваш возраст (лет)', min:14, max:70 },
+      { id:'q2', type:'radio', text:'Курс обучения', options:['1 курс','2 курс','3 курс','4 курс','5 курс и выше'] },
+      { id:'q3', type:'radio', text:'Ваш пол', options:['Мужской','Женский','Предпочитаю не указывать'] },
+      { id:'q4', type:'radio_other', text:'Какую социальную сеть вы используете чаще всего?', options:['ВКонтакте','Telegram','Instagram','TikTok','Другое'] },
+    ]
+  },
+  {
+    title: "Цифровая активность",
+    questions: [
+      { id:'q5', type:'radio', text:'Сколько времени в среднем вы проводите в социальных сетях ежедневно?', options:['Менее 1 часа','1–2 часа','2–4 часа','4–6 часов','Более 6 часов'] },
+      { id:'q6', type:'checkbox', text:'Как вы преимущественно используете социальные сети? (можно выбрать несколько)', options:['Читаю/просматриваю контент','Общаюсь с друзьями и знакомыми','Создаю и публикую собственный контент','Слежу за новостями','Участвую в сообществах/группах по интересам'] },
+      { id:'q7', type:'radio', text:'У вас есть несколько аккаунтов в одной и той же социальной сети?', options:['Нет, только один','Да, два аккаунта','Да, три и более'] },
+      { id:'q8', type:'radio', text:'Используете ли вы псевдоним (никнейм), не совпадающий с Вашим реальным именем?', options:['Нет, указываю реальное имя','Да, всегда псевдоним','По-разному, в зависимости от аккаунта'] },
+    ]
+  },
+  {
+    title: "Цифровая идентичность",
+    intro: "Оцените каждое утверждение по шкале: 1 — полностью не согласен(на), 5 — полностью согласен(на).",
+    questions: [
+      { id:'q9', type:'likert', text:'Мой образ в социальных сетях отличается от того, каким я являюсь в реальной жизни.' },
+      { id:'q10', type:'likert', text:'Я веду себя в сети так же сдержанно и корректно, как при личном общении.' },
+      { id:'q11', type:'likert', text:'В анонимной переписке я позволяю себе высказывания, которые не сказал(а) бы лично.' },
+      { id:'q12', type:'likert', text:'Мне проще выражать свои настоящие взгляды и эмоции в сети, чем при живом общении.' },
+      { id:'q13', type:'likert', text:'Когда я вижу, что другие участники группы пишут агрессивно, мне труднее сдержать свою реакцию.' },
+      { id:'q14', type:'likert', text:'Я считаю себя другим(ой) человеком в сети и в реальной жизни.' },
+    ]
+  },
+  {
+    title: "Правовая грамотность",
+    questions: [
+      { id:'q15', type:'radio', text:'Знаете ли вы, что публичное оскорбление в социальной сети является административным правонарушением (ст. 5.61 КоАП РФ)?', options:['Да, знаю','Слышал(а), но не уверен(а)','Нет, не знал(а)'] },
+      { id:'q16', type:'radio', text:'Знаете ли вы, что репост запрещённого контента влечёт ту же правовую ответственность, что и его первичная публикация?', options:['Да, знаю','Слышал(а), но не уверен(а)','Нет, не знал(а)'] },
+      { id:'q17', type:'radio', text:'Знакомы ли вы с нормами, запрещающими публиковать информацию о другом человеке без его согласия (ФЗ № 152-ФЗ «О персональных данных»)?', options:['Да, знаком(а) с содержанием закона','Слышал(а) о таком законе, деталей не знаю','Нет'] },
+      { id:'q18', type:'radio', text:'Как вы считаете, является ли публикация чужой личной переписки без согласия автора нарушением закона?', options:['Да, это прямое нарушение (ст. 138 УК РФ)','Скорее да, но точно не уверен(а)','Нет, это не нарушение'] },
+      { id:'q19', type:'radio', text:'Оцените свой уровень правовой осведомлённости в сфере поведения в социальных сетях', options:['Высокий — знаю конкретные нормы','Средний — имею общее представление','Низкий — практически не знаком(а) с правовыми требованиями'] },
+    ]
+  },
+  {
+    title: "Поведение в конфликтных ситуациях",
+    questions: [
+      { id:'q20', type:'radio', text:'Если вас сильно обидит комментарий незнакомого человека в социальной сети, вы скорее всего:', options:['а) ответите в сдержанной, корректной форме','б) напишете резкий или эмоциональный ответ','в) пожалуетесь в службу поддержки платформы','г) проигнорируете и не будете отвечать'] },
+      { id:'q21', type:'radio', text:'Если вы узнаете, что ваш однокурсник регулярно публично оскорбляет другого студента в общем чате, вы:', options:['а) попросите обидчика прекратить','б) поддержите жертву лично, но публично промолчите','в) сообщите куратору или администрации','г) не будете вмешиваться'] },
+      { id:'q22', type:'radio', text:'Представьте: вы увидели публикацию с порочащими сведениями о знакомом человеке. Ваши действия:', options:['а) сделаю репост, чтобы другие тоже знали','б) прокомментирую, что это неприемлемо','в) сообщу о публикации как о нарушении правил платформы','г) пройду мимо — это не моё дело'] },
+      { id:'q23', type:'radio', text:'Если вы, находясь в эмоциональном возбуждении, написали резкий комментарий, который потом был удалён модератором, что вы почувствуете?', options:['а) облегчение — правильно, что удалили','б) раздражение — ничего страшного не было написано','в) безразличие','г) озабоченность возможными правовыми последствиями'] },
+      { id:'q24', type:'radio', text:'Как, по вашему мнению, меняется ваше поведение в сети по сравнению с реальным общением?', options:['а) становлюсь более открытым(ой) и искренним(ей)','б) позволяю себе более резкие высказывания','в) веду себя примерно так же','г) становлюсь более осторожным(ой)'] },
+    ]
+  }
+];
+
+let currentStep = 0;
+const answers = {};
+
+// ===================== NAVIGATION =====================
+function startSurvey(){
+  document.getElementById('screenIntro').classList.add('hidden');
+  document.getElementById('screenForm').classList.remove('hidden');
+  document.getElementById('progressRail').classList.remove('hidden');
+  currentStep = 0;
+  renderStep();
+}
+
+function backToIntro(){
+  document.getElementById('screenResults').classList.add('hidden');
+  document.getElementById('screenThanks').classList.add('hidden');
+  document.getElementById('progressRail').classList.add('hidden');
+  document.getElementById('screenIntro').classList.remove('hidden');
+}
+
+function renderStep(){
+  const section = SECTIONS[currentStep];
+  const card = document.getElementById('formCard');
+  let html = `<div class="section-head"><span class="section-num">${currentStep+1}</span><span class="section-title">${section.title}</span></div>`;
+  if(section.intro) html += `<p class="intro-text" style="margin-bottom:20px;">${section.intro}</p>`;
+
+  section.questions.forEach(q=>{
+    html += `<div class="q" data-qid="${q.id}">`;
+    html += `<div class="q-text">${q.text} <span class="req">*</span></div>`;
+
+    if(q.type==='number'){
+      html += `<input type="number" class="num-input" min="${q.min}" max="${q.max}" id="${q.id}" value="${answers[q.id]||''}" oninput="setAnswer('${q.id}', this.value)" placeholder="например, 20">`;
+    }
+    else if(q.type==='radio'){
+      html += `<div class="opt-list">`;
+      q.options.forEach((opt,i)=>{
+        const checked = answers[q.id]===opt;
+        html += `<label class="opt ${checked?'checked':''}" onclick="selectRadio('${q.id}', ${JSON.stringify(opt)}, this)">
+          <input type="radio" name="${q.id}" ${checked?'checked':''}><span>${opt}</span></label>`;
+      });
+      html += `</div>`;
+    }
+    else if(q.type==='radio_other'){
+      html += `<div class="opt-list">`;
+      q.options.forEach(opt=>{
+        const checked = answers[q.id]===opt;
+        html += `<label class="opt ${checked?'checked':''}" onclick="selectRadio('${q.id}', ${JSON.stringify(opt)}, this)">
+          <input type="radio" name="${q.id}" ${checked?'checked':''}><span>${opt}</span></label>`;
+      });
+      html += `</div>`;
+      const showOther = answers[q.id]==='Другое';
+      html += `<input type="text" class="opt-other-input ${showOther?'':'hidden'}" id="${q.id}_other" placeholder="Укажите соцсеть" value="${answers[q.id+'_other']||''}" oninput="setAnswer('${q.id}_other', this.value)">`;
+    }
+    else if(q.type==='checkbox'){
+      const sel = answers[q.id] || [];
+      html += `<div class="opt-list">`;
+      q.options.forEach(opt=>{
+        const checked = sel.includes(opt);
+        html += `<label class="opt ${checked?'checked':''}" onclick="toggleCheckbox('${q.id}', ${JSON.stringify(opt)}, this)">
+          <input type="checkbox" ${checked?'checked':''}><span>${opt}</span></label>`;
+      });
+      html += `</div>`;
+    }
+    else if(q.type==='likert'){
+      const val = answers[q.id] || 0;
+      html += `<div class="likert-row"><div class="likert-line">`;
+      for(let i=1;i<=5;i++){
+        html += `<div class="likert-dot ${val===i?'sel':''}" onclick="setLikert('${q.id}', ${i}, this)">${i}</div>`;
+      }
+      html += `</div></div><div class="likert-labels"><span>не согласен(на)</span><span>согласен(на)</span></div>`;
+    }
+    html += `</div>`;
+  });
+
+  card.innerHTML = html;
+  document.getElementById('progStep').textContent = currentStep+1;
+  document.getElementById('progPct').textContent = Math.round(((currentStep+1)/SECTIONS.length)*100)+'%';
+  document.getElementById('progFill').style.width = ((currentStep+1)/SECTIONS.length*100)+'%';
+  document.getElementById('btnBack').style.visibility = currentStep===0 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').textContent = currentStep===SECTIONS.length-1 ? 'Отправить ответы' : 'Далее';
+  document.getElementById('errMsg').classList.remove('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function setAnswer(id, val){ answers[id] = val; }
+
+function selectRadio(id, val, el){
+  answers[id] = val;
+  el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('checked'));
+  el.classList.add('checked');
+  el.querySelector('input').checked = true;
+  if(id==='q4'){
+    const otherInput = document.getElementById('q4_other');
+    if(val==='Другое'){ otherInput.classList.remove('hidden'); }
+    else { otherInput.classList.add('hidden'); answers['q4_other']=''; }
+  }
+}
+
+function toggleCheckbox(id, opt, el){
+  if(!answers[id]) answers[id] = [];
+  const idx = answers[id].indexOf(opt);
+  const input = el.querySelector('input');
+  if(idx>-1){ answers[id].splice(idx,1); el.classList.remove('checked'); input.checked=false; }
+  else{ answers[id].push(opt); el.classList.add('checked'); input.checked=true; }
+}
+
+function setLikert(id, val, el){
+  answers[id] = val;
+  el.parentElement.querySelectorAll('.likert-dot').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function validateStep(){
+  const section = SECTIONS[currentStep];
+  for(const q of section.questions){
+    if(q.type==='number'){
+      if(!answers[q.id] || answers[q.id]<q.min || answers[q.id]>q.max) return false;
+    } else if(q.type==='checkbox'){
+      if(!answers[q.id] || answers[q.id].length===0) return false;
+    } else if(q.type==='radio_other'){
+      if(!answers[q.id]) return false;
+      if(answers[q.id]==='Другое' && !answers[q.id+'_other']) return false;
+    } else {
+      if(answers[q.id]===undefined || answers[q.id]===null || answers[q.id]==='') return false;
+    }
+  }
+  return true;
+}
+
+function goNext(){
+  if(!validateStep()){
+    document.getElementById('errMsg').classList.add('show');
+    return;
+  }
+  document.getElementById('errMsg').classList.remove('show');
+  if(currentStep < SECTIONS.length-1){
+    currentStep++;
+    renderStep();
+  } else {
+    submitSurvey();
+  }
+}
+
+function goBack(){
+  if(currentStep>0){ currentStep--; renderStep(); }
+}
+
+// ===================== SUBMIT =====================
+async function submitSurvey(){
+  const btn = document.getElementById('btnNext');
+  btn.disabled = true;
+  btn.textContent = 'Сохранение…';
+  const payload = { ts: new Date().toISOString(), ...answers };
+  const key = 'response:' + Date.now() + '_' + Math.random().toString(36).slice(2,9);
+  try{
+    const result = await window.storage.set(key, JSON.stringify(payload), true);
+    if(!result){
+      btn.disabled=false; btn.textContent='Отправить ответы';
+      document.getElementById('errMsg').textContent = 'Не удалось сохранить ответы. Попробуйте ещё раз.';
+      document.getElementById('errMsg').classList.add('show');
+      return;
+    }
+    document.getElementById('screenForm').classList.add('hidden');
+    document.getElementById('progressRail').classList.add('hidden');
+    document.getElementById('screenThanks').classList.remove('hidden');
+  }catch(e){
+    btn.disabled=false; btn.textContent='Отправить ответы';
+    document.getElementById('errMsg').textContent = 'Ошибка сохранения: '+(e.message||e);
+    document.getElementById('errMsg').classList.add('show');
+  }
+}
+
+// ===================== RESULTS DASHBOARD =====================
+async function showResults(){
+  document.getElementById('screenIntro').classList.add('hidden');
+  document.getElementById('screenForm').classList.add('hidden');
+  document.getElementById('screenThanks').classList.add('hidden');
+  document.getElementById('progressRail').classList.add('hidden');
+  document.getElementById('screenResults').classList.remove('hidden');
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '<div class="loading-dots">Загрузка ответов…</div>';
+
+  let list;
+  try{
+    list = await window.storage.list('response:', true);
+  }catch(e){
+    body.innerHTML = '<div class="results-empty">Пока нет сохранённых ответов.</div>';
+    return;
+  }
+  if(!list || !list.keys || list.keys.length===0){
+    body.innerHTML = '<div class="results-empty">Пока никто не заполнил анкету.</div>';
+    return;
+  }
+
+  const responses = [];
+  for(const key of list.keys){
+    try{
+      const item = await window.storage.get(key, true);
+      if(item && item.value) responses.push(JSON.parse(item.value));
+    }catch(e){ /* skip broken entries */ }
+  }
+
+  if(responses.length===0){
+    body.innerHTML = '<div class="results-empty">Пока нет сохранённых ответов.</div>';
+    return;
+  }
+
+  let html = `<div class="results-count">Собрано ответов: ${responses.length}</div>`;
+
+  SECTIONS.forEach(section=>{
+    html += `<div class="results-section-title">${section.title}</div>`;
+    section.questions.forEach(q=>{
+      html += `<div class="results-bar-row"><div class="results-q">${q.text}</div>`;
+
+      if(q.type==='number'){
+        const vals = responses.map(r=>Number(r[q.id])).filter(v=>!isNaN(v));
+        const avg = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : '—';
+        html += `<div class="results-opt"><div class="results-opt-label">Средний возраст</div>
+          <div class="results-bar-track"><div class="results-bar-fill" style="width:100%"></div></div>
+          <div class="results-pct">${avg} лет</div></div>`;
+      }
+      else if(q.type==='likert'){
+        const vals = responses.map(r=>Number(r[q.id])).filter(v=>v>=1 && v<=5);
+        const avg = vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+        for(let i=1;i<=5;i++){
+          const count = vals.filter(v=>v===i).length;
+          const pct = vals.length ? Math.round(count/vals.length*100) : 0;
+          html += `<div class="results-opt"><div class="results-opt-label">${i} балл${i===1?'':(i<5?'а':'ов')}</div>
+            <div class="results-bar-track"><div class="results-bar-fill" style="width:${pct}%"></div></div>
+            <div class="results-pct">${pct}%</div></div>`;
+        }
+        html += `<div style="font-size:12px;color:var(--ink-faint);margin-top:4px;">Средний балл: ${avg.toFixed(2)}</div>`;
+      }
+      else if(q.type==='checkbox'){
+        const allOpts = q.options;
+        allOpts.forEach(opt=>{
+          const count = responses.filter(r=>Array.isArray(r[q.id]) && r[q.id].includes(opt)).length;
+          const pct = Math.round(count/responses.length*100);
+          html += `<div class="results-opt"><div class="results-opt-label">${opt}</div>
+            <div class="results-bar-track"><div class="results-bar-fill" style="width:${pct}%"></div></div>
+            <div class="results-pct">${pct}%</div></div>`;
+        });
+      }
+      else { // radio, radio_other
+        const allOpts = q.options;
+        allOpts.forEach(opt=>{
+          const count = responses.filter(r=>r[q.id]===opt).length;
+          const pct = responses.length ? Math.round(count/responses.length*100) : 0;
+          html += `<div class="results-opt"><div class="results-opt-label">${opt}</div>
+            <div class="results-bar-track"><div class="results-bar-fill" style="width:${pct}%"></div></div>
+            <div class="results-pct">${pct}%</div></div>`;
+        });
+      }
+      html += `</div>`;
+    });
+  });
+
+  body.innerHTML = html;
+}
+</script>
+</body>
+</html>
